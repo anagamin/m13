@@ -19,9 +19,30 @@
   },
   {
     "id": "red-talisman-review",
-    "title": "Обзор красного талисмана",
+    "title": "Культивация. 1 уровень. Красный талисман",
     "src": "https://vkvideo.ru/video_ext.php?oid=-242302356&id=456239018&hash=d52e14999a3d43ae&hd=3",
     "is_main": 0,
-    "section": "Культивация, 1 уровень"
+    "stageId": "red-talisman"
+  },
+  {
+    "id": "white-pagoda-review",
+    "title": "Культивация. 2 уровень. Белая пагода",
+    "src": "https://vkvideo.ru/video_ext.php?oid=-242302356&id=456239022&hd=3",
+    "is_main": 0,
+    "stageId": "white-pagoda"
+  },
+  {
+    "id": "green-terrace-review",
+    "title": "Культивация. 3 уровень. Зелёная терраса",
+    "src": "https://vkvideo.ru/video_ext.php?oid=-242302356&id=456239024&hd=3",
+    "is_main": 0,
+    "stageId": "green-terrace"
+  },
+  {
+    "id": "golden-tablet-review",
+    "title": "Культивация. 4 уровень. Золотая скрижаль",
+    "src": "https://vkvideo.ru/video_ext.php?oid=-242302356&id=456239023&hd=3",
+    "is_main": 0,
+    "stageId": "golden-terrace"
   }
 ]

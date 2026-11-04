@@ -1,23 +1,59 @@
 <script setup lang="ts">
-import { nextTick, onUnmounted, ref, watch } from 'vue'
-import { mediaVideos } from '@/data/site'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import { mediaVideos, type MediaVideo } from '@/data/site'
 import { energies, stages } from '@/data/stages'
 
 type LevelPopup = 'scheme' | 'review'
 
 const popup = ref<LevelPopup | null>(null)
 const closeRef = ref<HTMLButtonElement | null>(null)
+const reviewVideo = ref<MediaVideo | null>(null)
+const schemeStageId = ref<string | null>(null)
 let popupOpener: HTMLElement | null = null
 
-const popupLabel: Record<LevelPopup, string> = {
-  scheme: 'Схема красного талисмана',
-  review: 'Обзор красного талисмана',
+const schemes: Record<string, { src: string; alt: string }> = {
+  'red-talisman': {
+    src: '/images/red-talisman-scheme.jpg',
+    alt: 'Схема красного талисмана',
+  },
+  'white-pagoda': {
+    src: '/images/white-pagoda-scheme.jpg',
+    alt: 'Схема белой пагоды',
+  },
+  'green-terrace': {
+    src: '/images/green-terrace-scheme.jpg',
+    alt: 'Схема зелёной террасы',
+  },
 }
 
-const reviewSrc = mediaVideos.find((video) => video.id === 'red-talisman-review')!.src
+const popupLabel: Record<LevelPopup, string> = {
+  scheme: 'Схема уровня',
+  review: 'Обзор уровня',
+}
 
-function openPopup(kind: LevelPopup, event: MouseEvent) {
+const activeScheme = computed(() =>
+  schemeStageId.value ? schemes[schemeStageId.value] : undefined,
+)
+
+const popupAriaLabel = computed(() => {
+  if (!popup.value) return ''
+  if (popup.value === 'review' && reviewVideo.value) return reviewVideo.value.title
+  if (popup.value === 'scheme' && activeScheme.value) return activeScheme.value.alt
+  return popupLabel[popup.value]
+})
+
+function reviewOf(stageId: string) {
+  return mediaVideos.find((video) => video.stageId === stageId)
+}
+
+function schemeOf(stageId: string) {
+  return schemes[stageId]
+}
+
+function openPopup(kind: LevelPopup, event: MouseEvent, stageId?: string) {
   popupOpener = event.currentTarget instanceof HTMLElement ? event.currentTarget : null
+  reviewVideo.value = kind === 'review' && stageId ? (reviewOf(stageId) ?? null) : null
+  schemeStageId.value = kind === 'scheme' && stageId ? stageId : null
   popup.value = kind
 }
 
@@ -108,18 +144,20 @@ const spaces = [
               <article class="level__card">
                 <div class="level__top">
                   <p class="level__seal">{{ stage.nameCn }}</p>
-                  <div v-if="stage.id === 'red-talisman'" class="level__links">
+                  <div v-if="schemeOf(stage.id) || reviewOf(stage.id)" class="level__links">
                     <button
+                      v-if="schemeOf(stage.id)"
                       type="button"
                       class="level__link"
-                      @click="openPopup('scheme', $event)"
+                      @click="openPopup('scheme', $event, stage.id)"
                     >
                       схема
                     </button>
                     <button
+                      v-if="reviewOf(stage.id)"
                       type="button"
                       class="level__link"
-                      @click="openPopup('review', $event)"
+                      @click="openPopup('review', $event, stage.id)"
                     >
                       обзор
                     </button>
@@ -272,15 +310,92 @@ const spaces = [
     <section id="elixir" class="band band--lift" aria-labelledby="elixir-title">
       <div class="container">
         <header class="band__head">
-          <p class="section-label">Суть метода</p>
-          <h2 id="elixir-title" class="section-title">Создание и усвоение эликсиров</h2>
+          <p class="section-label">Эликсиры</p>
+          <h2 id="elixir-title" class="section-title">Что такое эликсир</h2>
         </header>
         <div class="reading">
           <p>
-            Эликсир — триединство Неба, Земли и Человека: ртуть (материал), сера (направление), киноварь
-            (процесс преобразования). Это автономно циркулирующее усилие, способное изменять все свойства
-            человека. Познавший эликсир — познал культивацию.
+            В даосской внутренней алхимии эликсир — это не вещество, которое нужно где-то найти или
+            выпить. Это определённое состояние энергии внутри тела, которое практикующий учится создавать
+            сам. Эликсир — это то состояние энергии, что приводит к изменению: он фиксирует нужную
+            «настройку» и позволяет перейти на следующий этап работы.
           </p>
+          <p>
+            Эликсир — это рабочий инструмент. Его можно сравнить с деталью конструктора: сам
+            по себе он ещё не «бессмертное тело», но без него невозможна следующая сборка. Каждый эликсир
+            решает свою задачу — создаёт контейнер, растворяет препятствие, формирует звучание или
+            подготавливает пространство для более тонкой трансформации.
+          </p>
+          <p>
+            Ниже — краткое описание эликсиров, которые используются в практике. Некоторые из них являются
+            «базовыми», другие — «составными» или «цветочными», но все они служат одной цели: постепенно
+            выстроить внутри практикующего устойчивую энергетическую структуру, способную к изменению.
+          </p>
+          <h3 id="elixir-list-title">Перечень эликсиров</h3>
+          <ul class="elixirs" aria-labelledby="elixir-list-title">
+            <li>
+              <strong>Эликсир Киноварной глины <em>(Ni Dan Dan)</em></strong>
+              — базовый эликсир. Он формирует «алхимический тигель» (Ding): контейнер и основу для всей
+              последующей внутренней работы. Его задача — «наполнить» даосское тело и подготовить его к
+              трансформации.
+            </li>
+            <li>
+              <strong>Девятикратный эликсир сияния <em>(Jiu Chuan Ling Sha Dan)</em></strong>
+              — важный составной эликсир, который «растворяет пять минералов» (киноварь, реальгар, квасцы,
+              малахит, магнетит). Он создаёт условие для развития совершенного тела и формирует «Единый
+              центр» в динамических практиках. В традиции Маошань его также называют «Киноварным
+              эликсиром».
+            </li>
+            <li>
+              <strong>Магический эликсир девяти сосудов <em>(Jiu Ding Shen Dan)</em></strong>
+              — один из древнейших эликсиров, упоминаемый вместе с «Девятикратным эликсиром сияния». Его
+              назначение связано с практикой в движении: через него перерабатывается энергия в динамических
+              практиках.
+            </li>
+            <li>
+              <strong>Аурипигмент <em>(Ci Huang)</em></strong>
+              — одновременно и «эликсир», и «условие». Его функция — создавать пространство для
+              алхимической работы (базовую центрированную решётку). Вместе с реальгаром он формирует
+              «алхимический растворитель» и придаёт практике «пластичность».
+            </li>
+            <li>
+              <strong>Эликсир Сокровенной пружины <em>(Da Chun Tian Jin Dan)</em></strong>
+              — «эликсир сокровища духа». Процесс его получения описывается как «собирание, сохранение,
+              соединение и соитие».
+            </li>
+            <li>
+              <strong>Эликсир Нефритовой трубки нефритового стержня <em>(Yu Hu Jin Dan)</em></strong>
+              — его цель — сформировать «звучание», которое создаёт сосуд, подобный тыкве-горлянке, то есть
+              «Нефритовую печь». Эта печь служит инструментом для получения других эликсиров.
+            </li>
+            <li>
+              <strong>Золотой эликсир <em>(Jin Dan)</em></strong>
+              — связан с «третьим киноварным полем». После его получения эликсир необходимо «впитать» в
+              тело — это особый этап практики.
+            </li>
+            <li>
+              <strong>Эликсир двенадцати оттисков, объемлющих первоначало <em>(Shi Er Dao Bao Wei Yin Jin Dan)</em></strong>
+              — его задача — выработать «дополнительные шесть пневм» для питания двенадцати сочленений
+              тела. Это способствует производству энергии цзин в органах и развитии одухотворённости в
+              сосудах тела.
+            </li>
+            <li>
+              <strong>Эликсир Белого тигра <em>(Bai Hu Jin Dan)</em></strong>
+              — относится к классу «цветочных эликсиров». Его назначение — нейтрализовать влияние земных
+              душ (По) и активировать небесные души (Хунь). Используется для достижения долголетия и
+              бессмертия, а также для гармонизации Инь-Ян и равновесия пяти элементов.
+            </li>
+            <li>
+              <strong>Эликсир Нефритового дракона <em>(Yu Long Jin Dan)</em></strong>
+              — через специфические «формулы движения» (геометрические фигуры) он непосредственно
+              реализует искусство создания Бессмертного тела.
+            </li>
+            <li>
+              <strong>Девятикратно-циклически перегнанный эликсир <em>(Jiu Huan Jin Dan)</em></strong>
+              — может формироваться как в движении, так и в покое. В динамике его задача — построение
+              «Алхимического тела», необходимое для продления жизни и обретения бессмертия.
+            </li>
+          </ul>
         </div>
       </div>
     </section>
@@ -290,7 +405,7 @@ const spaces = [
       class="lightbox"
       role="dialog"
       aria-modal="true"
-      :aria-label="popupLabel[popup]"
+      :aria-label="popupAriaLabel"
       @click.self="closePopup"
     >
       <div class="lightbox__panel" :class="`lightbox__panel--${popup}`">
@@ -300,15 +415,15 @@ const spaces = [
           </button>
         </div>
         <img
-          v-if="popup === 'scheme'"
+          v-if="popup === 'scheme' && activeScheme"
           class="lightbox__image"
-          src="/images/red-talisman-scheme.jpg"
-          alt="Схема красного талисмана"
+          :src="activeScheme.src"
+          :alt="activeScheme.alt"
         />
-        <div v-else class="lightbox__frame">
+        <div v-else-if="reviewVideo" class="lightbox__frame">
           <iframe
-            :src="reviewSrc"
-            title="Обзор красного талисмана"
+            :src="reviewVideo.src"
+            :title="reviewVideo.title"
             allow="autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock;"
             frameborder="0"
             allowfullscreen
@@ -639,6 +754,12 @@ const spaces = [
   border: 1px solid rgba(230, 223, 210, 0.1);
   border-top: 2px solid var(--gold);
 
+  h3 {
+    margin: 1.75rem 0 0.85rem;
+    font-size: 1.55rem;
+    color: var(--bone);
+  }
+
   p + p,
   p + blockquote,
   p + ul,
@@ -672,6 +793,41 @@ const spaces = [
   strong {
     color: var(--gold);
     font-weight: 500;
+  }
+
+  .elixirs {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      margin-top: 0;
+      padding: 0.95rem 0;
+      border-top: 1px solid rgba(230, 223, 210, 0.08);
+      font-size: 0.95rem;
+      line-height: 1.65;
+
+      &:first-child {
+        border-top: none;
+        padding-top: 0.35rem;
+      }
+
+      &:last-child {
+        padding-bottom: 0.15rem;
+      }
+    }
+
+    strong {
+      color: var(--bone);
+      font-family: var(--font-display);
+      font-weight: 500;
+    }
+
+    em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--gold);
+    }
   }
 }
 

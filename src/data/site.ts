@@ -63,6 +63,8 @@ export interface MediaVideo {
   is_main: 0 | 1
   /** Заголовок блока на странице «Медиа». Без секции ролик остаётся в общей сетке. */
   section?: string
+  /** Уровень программы, у которого этот ролик открывается по ссылке «обзор». */
+  stageId?: string
   subtitle?: string
   duration?: string
   tags?: string[]
